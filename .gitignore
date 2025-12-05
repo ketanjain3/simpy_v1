@@ -1,0 +1,21 @@
+# Docker volumes and build artifacts
+*.pcap
+*.cap
+
+# Log files
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/

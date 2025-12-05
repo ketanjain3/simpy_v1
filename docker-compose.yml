@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asterisk
+    hostname: asterisk
+
+    # Port mappings for SIP and RTP
+    ports:
+      # SIP signaling port (UDP)
+      - "5060:5060/udp"
+      # RTP media ports (UDP) - wide range for multiple simultaneous calls
+      - "10000-20000:10000-20000/udp"
+
+    # Volume mounts for configuration files
+    volumes:
+      # PJSIP configuration (SIP endpoints, transports, auth)
+      - ./asterisk/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      # Dialplan configuration (call routing logic)
+      - ./asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
+      # Module loading configuration
+      - ./asterisk/modules.conf:/etc/asterisk/modules.conf:ro
+      # Log directory (optional, for persistent logs)
+      - asterisk-logs:/var/log/asterisk
+
+    # Environment variables
+    environment:
+      # Verbosity level for Asterisk (1-5, default: 3)
+      - ASTERISK_VERBOSITY=3
+
+    # Network configuration
+    # Using bridge mode for standard Docker networking with iptables NAT
+    network_mode: bridge
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Health check to verify Asterisk is running
+    healthcheck:
+      test: ["CMD", "asterisk", "-rx", "core show version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Named volumes
+volumes:
+  asterisk-logs:
+    driver: local
